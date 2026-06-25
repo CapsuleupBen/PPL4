@@ -53,7 +53,8 @@
 ;;Tests: (take (sqrt-lzl 2 1) 3) →  '((1 . 1) (3/2 . 1/4) (17/12 . 1/144)) 
 (define sqrt-lzl 
   (lambda (x init)
-   @TODO
+    (cons-lzl (cons init (abs (- (square init) x)))
+              (lambda () (sqrt-lzl x (improve init x))))
   )
 )  
 
@@ -65,7 +66,11 @@
 
 (define find-first
   (lambda (lz-lst p)
-   @TODO
+   (if (empty-lzl? lz-lst)
+        'fail
+        (if (p (head lz-lst))
+            (head lz-lst)
+            (find-first (tail lz-lst) p)))
   )
 )
 
@@ -76,7 +81,8 @@
 ;;Tests: (sqrt2 2 1 0.0001) → 1 169/408
 (define sqrt2
   (lambda (x init epsilon)
-   @TODO
+    (car (find-first (sqrt-lzl x init) 
+      (lambda (p) (< (cdr p) epsilon))))
   )
 )
 
@@ -89,7 +95,11 @@
 ;;Tests: (get-value '((a . 3) (b . 4)) 'b) --> 4,(get-value '((a . 3) (b . 4)) 'c) --> 'fail
 (define get-value
   (lambda (assoc-list key)
-   @TODO
+    (if (null? assoc-list)
+        'fail
+        (if (eq? (car (car assoc-list)) key)
+            (cdr (car assoc-list))
+            (get-value (cdr assoc-list) key)))
   )
 )
 
@@ -99,7 +109,9 @@
 ;;Tests: > (get-value$ '((a . 3) (b . 4)) 'b (lambda(x) (* x x )) (lambda()#f)) --> 16, (get-value$ '((a . 3) (b . 4)) 'c (lambda(x) (* x x)) (lambda()#f)) --> #f
 (define get-value$
   (lambda (assoc-list key success fail)
-   @TODO
+   (cond ((null? assoc-list) (fail))
+          ((eq? (car (car assoc-list)) key) (success (cdr (car assoc-list))))
+          (else (get-value$ (cdr assoc-list) key success fail))))
   )
 )
 
@@ -114,13 +126,23 @@
 
 (define collect-all-values-1
  (lambda (lists key)
-  @TODO
+  (if (null? lists)
+        '()
+        (let ((res (get-value (car lists) key)))
+          (if (eq? res 'fail)
+              (collect-all-values-1 (cdr lists) key)
+              (cons res (collect-all-values-1 (cdr lists) key)))))
  )
 )
 
 (define collect-all-values-2
  (lambda (lists key)
-  @TODO
+  (if (null? lists)
+        '()
+        (get-value$ (car lists) 
+                    key
+                    (lambda (val) (cons val (collect-all-values-2 (cdr lists) key)))
+                    (lambda () (collect-all-values-2 (cdr lists) key))))
  )
 )
    
