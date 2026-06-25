@@ -111,7 +111,7 @@
   (lambda (assoc-list key success fail)
    (cond ((null? assoc-list) (fail))
           ((eq? (car (car assoc-list)) key) (success (cdr (car assoc-list))))
-          (else (get-value$ (cdr assoc-list) key success fail))))
+          (else (get-value$ (cdr assoc-list) key success fail)))
   )
 )
 
